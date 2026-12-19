@@ -17,5 +17,18 @@
 			}
 		}
 	],
-	"receiveBody": []
+	"receiveBody": [
+		{
+			"name": "Fullscreen inside the frame (screen sizes)",
+			"ruleType": "modifyReceiveBody",
+			"matchType": "regexp",
+			"pattern": "^https://(www|m)\\.youtube\\.com/.*",
+			"exclude": "",
+			"group": "Screen sizes",
+			"isFunction": true,
+			"enable": true,
+			"encoding": "UTF-8",
+			"code": "if (!/^\\s*<!doctype html/i.test(val)) return val;\nconst s = \"<script>(() => {\\n  if (top === self) return;\\n  // Fullscreen inside the frame: the requested element fills the frame instead of the whole screen.\\n  let F = null;\\n  const D = Document.prototype, E = Element.prototype, st = document.createElement('style');\\n  st.textContent = '.ss-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483647!important;background:#000!important;transform:none!important}';\\n  const get = (o, p, f) => { try { Object.defineProperty(o, p, {configurable: true, get: f}); } catch (e) {} };\\n  ['fullscreenElement', 'webkitFullscreenElement', 'mozFullScreenElement', 'webkitCurrentFullScreenElement'].forEach(p => get(D, p, () => F));\\n  ['fullscreenEnabled', 'webkitFullscreenEnabled', 'mozFullScreenEnabled'].forEach(p => get(D, p, () => true));\\n  ['fullscreen', 'webkitIsFullScreen', 'mozFullScreen'].forEach(p => get(D, p, () => !!F));\\n  const fire = el => {\\n    for (const t of ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange']) el.dispatchEvent(new Event(t, {bubbles: true}));\\n    parent.postMessage({ssfs: !!F}, '*');\\n  };\\n  const req = function () {\\n    if (F === this) return Promise.resolve();\\n    if (F) F.classList.remove('ss-fs');\\n    F = this; (document.head || document.documentElement).appendChild(st); this.classList.add('ss-fs'); fire(this);\\n    return Promise.resolve();\\n  };\\n  const exit = function () {\\n    if (!F) return Promise.resolve();\\n    const el = F; el.classList.remove('ss-fs'); F = null; fire(el);\\n    return Promise.resolve();\\n  };\\n  E.requestFullscreen = E.webkitRequestFullscreen = E.webkitRequestFullScreen = E.mozRequestFullScreen = req;\\n  D.exitFullscreen = D.webkitExitFullscreen = D.webkitCancelFullScreen = D.mozCancelFullScreen = exit;\\n  addEventListener('message', e => {\\n    if (e.source !== parent || !e.data || e.data.ssfs !== 'toggle') return;\\n    if (F) return document.exitFullscreen();\\n    const b = document.querySelector('.ytp-fullscreen-button, .fullscreen-icon');\\n    b ? b.click() : document.documentElement.requestFullscreen();\\n  });\\n  addEventListener('keydown', e => { if (e.key === 'Escape' && F) document.exitFullscreen(); });\\n  parent.postMessage({ssfs: 'ready'}, '*');\\n})();\\n</script>\";\nreturn val.replace(/<head[^>]*>/i, m => m + s);"
+		}
+	]
 }
