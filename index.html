@@ -53,7 +53,7 @@
     </div>
     <button class="btn" id="realBtn" title="Show everything at real physical size (calibrate with 📏 first)">1:1</button>
     <button class="btn" id="calBtn" title="Calibrate real size with a ruler">📏</button>
-    <span class="row" id="lzoom" hidden><button class="btn" id="lzm">−</button><span id="lzv"></span><button class="btn" id="lzp">+</button></span>
+    <span class="row" id="lzoom" hidden><button class="btn" id="lzm">−</button><span id="lzv"></span><button class="btn" id="lzp">+</button><button class="btn" id="lfs" title="Fullscreen inside the device (YouTube video links play fullscreen)">⛶</button></span>
   </div>
   <div id="chips"></div>
 </header>
@@ -72,7 +72,7 @@
         <input id="laddr" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type URL"></div>
       <div class="lview"><iframe id="lframe" title="Live site" referrerpolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-downloads allow-pointer-lock allow-orientation-lock allow-storage-access-by-user-activation"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"></iframe></div>
+        allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"></iframe></div>
     </div><div id="lgrip" title="Drag to resize window, double-tap to reset"></div></div>
     <div id="linfo"></div>
     <p class="foot">Real sites like YouTube need Firefox with the <a href="https://addons.mozilla.org/android/addon/ignore-x-frame-options-header/">Ignore X-Frame-Options</a> add-on, and Firefox › Settings › Open links in apps › Never.</p>
@@ -178,6 +178,18 @@ function draw() {
 
 // ---- Live browser: the device's real CSS viewport, drawn at fit or real size ----
 const BAR = 52;
+function ytId(u) {
+  try {
+    const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
+    if (h === 'youtu.be') return x.pathname.slice(1);
+    if (h === 'youtube.com') return x.pathname === '/watch' ? x.searchParams.get('v') : (x.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/) || [])[2];
+  } catch {}
+  return null;
+}
+// Real fullscreen always covers the whole physical screen, so it's emulated inside the device:
+// the browser bar hides, and YouTube video links switch to the embedded player, which fills the screen.
+let fs = false;
+const liveSrc = () => { const id = fs && ytId(S.url); return id ? `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0` : googleEmbed(S.url); };
 const googleEmbed = u => { try { const x = new URL(u); if (/^(www\.)?google\.[a-z.]+$/.test(x.hostname) && !x.searchParams.has('igu')) { x.searchParams.set('igu', '1'); return x.href; } } catch {} return u; };
 function toUrl(s) {
   s = s.trim();
@@ -194,16 +206,19 @@ function drawLive() {
   const wrap = $('lwrap'), win = $('lwin'), fr = $('lframe');
   wrap.style.setProperty('--c', o.c);
   wrap.style.width = cssW + 'px'; wrap.style.height = sh * sc + 'px';
-  const ww = sw * fw, wh = sh * fh;
+  const ww = sw * fw, wh = sh * fh, bar = fs ? 0 : BAR;
+  document.querySelector('.lbar').hidden = fs; $('lfs').classList.toggle('on', fs);
   win.style.width = ww + 'px'; win.style.height = wh + 'px'; win.style.transform = `scale(${sc})`;
-  fr.style.width = ww / z + 'px'; fr.style.height = (wh - BAR) / z + 'px'; fr.style.transform = `scale(${z})`;
+  fr.style.width = ww / z + 'px'; fr.style.height = (wh - bar) / z + 'px'; fr.style.transform = `scale(${z})`;
   $('lgrip').style.left = ww * sc + 'px'; $('lgrip').style.top = wh * sc + 'px';
   $('lzv').textContent = Math.round(z * 100) + '%';
   if (document.activeElement !== $('laddr')) $('laddr').value = S.url.replace(/^https?:\/\/(www\.)?/, '');
-  if (fr.dataset.u !== S.url) { fr.dataset.u = S.url; fr.src = googleEmbed(S.url); }
+  const src = liveSrc();
+  if (fr.dataset.u !== src) { fr.dataset.u = src; fr.src = src; }
   $('linfo').textContent = `${o.n} · ${Math.round(ww)}×${Math.round(wh)} px window at ${Math.round(z * 100)}% · ${o.mw.toFixed(0)}×${o.mh.toFixed(0)} mm` + (S.real ? ' · real size' : '');
 }
 const setZoom = d => { const o = devices[S.dev]; S.z[o.n] = clamp(Math.round(((S.z[o.n] ?? o.zoom) + d) * 20) / 20, .3, 2); save(); drawLive(); };
+$('lfs').onclick = () => { fs = !fs; drawLive(); };
 $('lzm').onclick = () => setZoom(-.05); $('lzp').onclick = () => setZoom(.05);
 $('laddr').onfocus = e => { e.target.value = S.url; e.target.select(); };
 $('laddr').onkeydown = e => {
