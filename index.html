@@ -233,8 +233,8 @@ function drawCal() {
   r.innerHTML = ruler(100, true, 0.5, 0, 10);
   $('calR').value = S.pxmm;
 }
-const setPx = v => { S.pxmm = clamp(v, 1.5, 12); S.cal = true; save(); drawCal(); };
-$('calBtn').onclick = () => { $('cal').hidden = !$('cal').hidden; drawCal(); };
+const setPx = v => { S.pxmm = clamp(v, 1.5, 12); S.cal = true; save(); drawCal(); if (S.real) S.view === 'live' ? drawLive() : draw(); };
+$('calBtn').onclick = () => { $('cal').hidden = !$('cal').hidden; drawCal(); S.view === 'live' ? drawLive() : draw(); };
 $('calR').oninput = e => setPx(+e.target.value);
 $('calM').onclick = () => setPx(S.pxmm - .01); $('calP').onclick = () => setPx(S.pxmm + .01);
 $('calD').onchange = e => { const d = +e.target.value; if (d > 2) setPx(Math.hypot(screen.width, screen.height) / (d * 25.4)); };
