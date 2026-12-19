@@ -118,7 +118,7 @@
   </div><div class="bgrip" id="bGrip" title="Drag to resize window"></div></div>
   <p class="note" id="bFileWarn" hidden>⚠ Opened as a local file: YouTube refuses to play embeds without a web address ("Error 153"). Open the hosted copy instead: <a href="https://callenilsson.github.io/screen-sizes/" style="color:#74c0fc">callenilsson.github.io/screen-sizes</a></p>
   <p class="note">Tap the address bar in the window and type a URL or a search, just like on the phone (searches use Google). YouTube links (watch, youtu.be, Shorts) play in the official embedded player. The page gets the device's real CSS viewport, so responsive layouts switch exactly as on the device; drag the corner handle to resize the window; zoom and window size are remembered per device.</p>
-  <p class="note">Many sites (YouTube's home and search, GitHub, BBC…) refuse to be embedded and show a sad face, including YouTube results tapped inside Google; paste the video link into the address bar instead. Optional: run <code>screen-proxy</code> in Termux and tick <b>proxy</b> (or open <b>http://localhost:8099/</b>); then any site loads, YouTube home and search work, and the address bar follows the links you click.</p>
+  <p class="note">youtube.com opens a built-in YouTube look-alike (trending + search via public Piped/Invidious servers); tap a video to play it. Some sites (GitHub, BBC…) refuse to be embedded and show a sad face, as do YouTube results tapped inside Google search; type youtube.com and search there, or paste the video link. Optional: run <code>screen-proxy</code> in Termux and tick <b>proxy</b> (or open <b>http://localhost:8099/</b>); then any site loads, YouTube home and search work, and the address bar follows the links you click.</p>
 </div>
 <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
 <table id="tbl"></table>
@@ -252,8 +252,63 @@ function ytProxyUrl(u) {
     return q ? `${PROXY}/__yt/results?q=${encodeURIComponent(q)}` : `${PROXY}/__yt/`;
   } catch { return null; }
 }
+// youtube.com pages other than videos refuse to be framed, so they get a built-in
+// look-alike page fed by public Piped/Invidious APIs (CORS-enabled); videos use the embed.
+function ytBrowseUrl(u) {
+  try {
+    const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
+    if (h !== 'youtube.com' || embedUrl(u) !== u) return null;
+    return 'ytpage:' + (x.searchParams.get('search_query') || x.searchParams.get('q') || '');
+  } catch { return null; }
+}
+function ytPageHtml(q) {
+  const J = s => JSON.stringify(s).replace(/</g, '\\u003c');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#0f0f0f;color:#f1f1f1;font:14px Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0f0f0f}
+.logo{font-weight:700;font-size:18px;letter-spacing:-.5px;white-space:nowrap;cursor:pointer}.logo b{background:red;border-radius:6px;padding:0 6px;margin-right:3px;font-size:13px}
+form{flex:1;display:flex}input{flex:1;min-width:0;background:#222;border:1px solid #333;color:#fff;border-radius:20px;padding:8px 14px;font-size:15px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 12px;padding:8px 12px 24px}
+a{color:inherit;text-decoration:none;display:block}.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
+.th img{width:100%;height:100%;object-fit:cover}.d{position:absolute;right:6px;bottom:6px;background:#000c;border-radius:4px;padding:1px 4px;font-size:12px}
+.t{font-weight:500;margin:8px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.m{color:#aaa;font-size:12px}
+.msg{padding:40px 16px;color:#aaa;text-align:center}</style>
+<header><span class="logo" id="home"><b>▶</b>YouTube</span><form id="f"><input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube" value="${esc(q)}"></form></header>
+<div id="list"><div class="msg">Loading…</div></div>
+<script>
+const go = u => parent.postMessage({screenProxyUrl: u, title: ${J(q ? q + ' - YouTube' : 'YouTube')}}, '*');
+document.getElementById('home').onclick = () => go('https://www.youtube.com/');
+document.getElementById('f').onsubmit = e => { e.preventDefault(); const v = document.getElementById('q').value.trim(); if (v) go('https://www.youtube.com/results?search_query=' + encodeURIComponent(v)); };
+const q = ${J(q)}, Q = encodeURIComponent(q);
+const fmtN = n => n == null || n < 0 ? '' : n >= 1e9 ? (n/1e9).toFixed(1).replace('.0','') + 'B views' : n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','') + 'M views' : n >= 1e3 ? Math.round(n/1e3) + 'K views' : n + ' views';
+const fmtD = s => !s || s < 0 ? '' : (s >= 3600 ? Math.floor(s/3600) + ':' + String(Math.floor(s%3600/60)).padStart(2,'0') : Math.floor(s/60)) + ':' + String(s%60).padStart(2,'0');
+const inv = h => r => r.filter(v => v.type === 'video' && v.videoId).map(v => ({id: v.videoId, t: v.title, a: v.author, n: v.viewCount, d: v.lengthSeconds, p: v.publishedText}));
+const pip = r => (r.items || r).filter(v => v.type === 'stream' && v.url).map(v => ({id: new URL(v.url, 'https://x').searchParams.get('v'), t: v.title, a: v.uploaderName, n: v.views, d: v.duration, p: v.uploadedDate}));
+const SRC = [
+  ['https://invidious.f5.si/api/v1/' + (q ? 'search?type=video&q=' + Q : 'trending?region=SE'), inv()],
+  ['https://api.piped.private.coffee/' + (q ? 'search?filter=videos&q=' + Q : 'trending?region=SE'), pip],
+  ['https://yt.chocolatemoo53.com/api/v1/' + (q ? 'search?type=video&q=' + Q : 'trending?region=SE'), inv()],
+];
+const H = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+(async () => {
+  for (const [u, norm] of SRC) {
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(u, {signal: ctl.signal}); if (!r.ok) continue;
+      const vids = norm(await r.json()).filter(v => v.id);
+      if (!vids.length) continue;
+      document.getElementById('list').innerHTML = vids.map(v => '<a href="#" data-id="' + H(v.id) + '"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/' + H(v.id) + '/mqdefault.jpg"><span class="d">' + fmtD(v.d) + '</span></div><div class="t">' + H(v.t) + '</div><div class="m">' + H([v.a, fmtN(v.n), v.p].filter(Boolean).join(' · ')) + '</div></a>').join('');
+      document.querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); go('https://www.youtube.com/watch?v=' + a.dataset.id); });
+      return;
+    } catch {}
+  }
+  document.getElementById('list').innerHTML = '<div class="msg">Couldn\\'t reach the YouTube search services. Paste a video link in the address bar instead.</div>';
+})();
+<\/script>`;
+}
 // What the iframe actually loads for a given address-bar URL.
-const frameSrc = (u, px) => px ? (ytProxyUrl(u) || proxify(u)) : embedUrl(u);
+const frameSrc = (u, px) => px ? (ytProxyUrl(u) || proxify(u)) : (ytBrowseUrl(u) || embedUrl(u));
 function normUrl(u) { u = u.trim(); return /^[a-z]+:/i.test(u) ? u : 'https://' + u; }
 // Like a phone's omnibox: URLs load, anything else is a Google search (igu=1 allows embedding).
 function toUrl(s) {
@@ -306,7 +361,10 @@ async function checkProxy() {
 }
 async function loadFrame(fr, key, src, px, desk) {
   if (px) await fetch(`${PROXY}/__ua?m=${desk ? 'desktop' : 'mobile'}`, {mode:'no-cors', cache:'no-store'}).catch(() => {});
-  if (fr.dataset.key === key) fr.src = src;
+  if (fr.dataset.key !== key) return;
+  if (src.startsWith('ytpage:')) { fr.srcdoc = ytPageHtml(src.slice(7)); return; }
+  fr.removeAttribute('srcdoc');
+  fr.src = src;
 }
 function bReload() { const f = document.getElementById('bFrame'); f.dataset.key = ''; renderBrowse(); }
 function renderBrowse() {
@@ -444,8 +502,10 @@ addEventListener('message', e => {
     bUrl = u;
     bHist.splice(bHistI.i + 1); bHist.push(u); bHistI.i = bHist.length - 1;
     if (document.activeElement !== bUrlEl) bUrlEl.value = u;
-    const src = frameSrc(u, true);
-    fr.dataset.src = src; fr.dataset.key = src + '|' + (devices[+bSelEl.value].desk ? 'd' : 'm');
+    if (useProxy()) {
+      const src = frameSrc(u, true);
+      fr.dataset.src = src; fr.dataset.key = src + '|' + (devices[+bSelEl.value].desk ? 'd' : 'm');
+    }
   }
   renderBrowse();
 });
