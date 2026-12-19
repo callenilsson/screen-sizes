@@ -93,6 +93,7 @@
     <label><input type="checkbox" id="bRel"> true relative size</label>
     <label>zoom <input type="range" id="bZoom" min="0.5" max="1.75" step="0.05" style="vertical-align:middle;width:110px"> <span id="bZoomV"></span></label>
     <button id="bFill">Fill screen</button>
+    <label title="Load sites directly, unmodified. Needs a browser that ignores X-Frame-Options, e.g. Firefox for Android + the 'Ignore X-Frame-Options Header' add-on"><input type="checkbox" id="bReal"> real sites</label>
     <label title="Load any site through the local screen-proxy (strips the headers that block embedding)"><input type="checkbox" id="bProxy"> proxy</label>
     <label title="Ask sites for the desktop version (like Chrome/Safari on laptops and tablets)"><input type="checkbox" id="bDesk"> desktop site</label>
     <span id="bProxyState" style="font-size:12px"></span>
@@ -103,6 +104,7 @@
     <button id="bGo">Go</button>
     <select id="bPreset">
       <option value="">Presets…</option>
+      <option value="https://www.youtube.com/">YouTube</option>
       <option value="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube video</option>
       <option value="https://en.wikipedia.org/wiki/Main_Page">Wikipedia</option>
       <option value="https://news.ycombinator.com">Hacker News</option>
@@ -116,9 +118,10 @@
       <div class="bomni" id="bOmni"><span class="bicon">🔒</span><input id="bAddr" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type URL"></div><span class="bicon" id="bBrave"></span><span class="bicon">⋮</span></div>
     <div class="bview"><iframe id="bFrame" title="Browser" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"></iframe></div>
   </div><div class="bgrip" id="bGrip" title="Drag to resize window"></div></div>
+  <p class="note" id="bRealWarn" hidden>"Real sites" loads pages like youtube.com directly. That only works in a browser that ignores the X-Frame-Options header: Firefox for Android with the <a href="https://addons.mozilla.org/android/addon/ignore-x-frame-options-header/" style="color:#74c0fc">Ignore X-Frame-Options Header</a> add-on. Otherwise you'll see a sad face. Untick to fall back to embeds.</p>
   <p class="note" id="bFileWarn" hidden>⚠ Opened as a local file: YouTube refuses to play embeds without a web address ("Error 153"). Open the hosted copy instead: <a href="https://callenilsson.github.io/screen-sizes/" style="color:#74c0fc">callenilsson.github.io/screen-sizes</a></p>
-  <p class="note">Tap the address bar in the window and type a URL or a search, just like on the phone (searches use Google). YouTube links (watch, youtu.be, Shorts) play in the official embedded player. The page gets the device's real CSS viewport, so responsive layouts switch exactly as on the device; drag the corner handle to resize the window; zoom and window size are remembered per device.</p>
-  <p class="note">youtube.com opens a built-in YouTube look-alike (trending + search via public Piped/Invidious servers); tap a video to play it. Some sites (GitHub, BBC…) refuse to be embedded and show a sad face, as do YouTube results tapped inside Google search; type youtube.com and search there, or paste the video link. Optional: run <code>screen-proxy</code> in Termux and tick <b>proxy</b> (or open <b>http://localhost:8099/</b>); then any site loads, YouTube home and search work, and the address bar follows the links you click.</p>
+  <p class="note">Tap the address bar in the window and type a URL or a search, just like on the phone (searches use Google). With <b>real sites</b> on (Firefox + add-on), pages such as youtube.com load unmodified, exactly as on the device; the address bar can't follow links you tap inside the page. With it off, YouTube links play in the official embedded player. The page gets the device's real CSS viewport, so responsive layouts switch exactly as on the device; drag the corner handle to resize the window; zoom and window size are remembered per device.</p>
+  <p class="note">Without real sites, youtube.com opens a built-in YouTube look-alike (trending + search via public Piped/Invidious servers); tap a video to play it. Some sites (GitHub, BBC…) refuse to be embedded and show a sad face, as do YouTube results tapped inside Google search; type youtube.com and search there, or paste the video link. Optional: run <code>screen-proxy</code> in Termux and tick <b>proxy</b> (or open <b>http://localhost:8099/</b>); then any site loads, YouTube home and search work, and the address bar follows the links you click.</p>
 </div>
 <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
 <table id="tbl"></table>
@@ -223,7 +226,7 @@ function bindGrip(grip, wrap, set) {
 }
 
 const BAR_H = 74; // tab strip + toolbar, CSS px
-let bUrl = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+let bUrl = 'https://www.youtube.com/';
 function embedUrl(u) {
   try {
     const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
@@ -308,7 +311,9 @@ const H = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;',
 <\/script>`;
 }
 // What the iframe actually loads for a given address-bar URL.
-const frameSrc = (u, px) => px ? (ytProxyUrl(u) || proxify(u)) : (ytBrowseUrl(u) || embedUrl(u));
+const realSites = () => document.getElementById('bReal').checked;
+const googleEmbed = u => { try { const x = new URL(u); if (/^(www\.)?google\.[a-z.]+$/.test(x.hostname) && !x.searchParams.has('igu')) { x.searchParams.set('igu', '1'); return x.href; } } catch {} return u; };
+const frameSrc = (u, px) => px ? (ytProxyUrl(u) || proxify(u)) : realSites() ? googleEmbed(u) : (ytBrowseUrl(u) || embedUrl(u));
 function normUrl(u) { u = u.trim(); return /^[a-z]+:/i.test(u) ? u : 'https://' + u; }
 // Like a phone's omnibox: URLs load, anything else is a Google search (igu=1 allows embedding).
 function toUrl(s) {
@@ -395,7 +400,8 @@ function renderBrowse() {
   const src = frameSrc(bUrl, px);
   const key = src + (px ? '|' + (desk ? 'd' : 'm') : '');
   if (fr.dataset.key !== key) { fr.dataset.key = key; fr.dataset.src = src; loadFrame(fr, key, src, px, desk); }
-  document.getElementById('bFileWarn').hidden = px || !(location.protocol === 'file:' && src.includes('youtube.com/embed/'));
+  document.getElementById('bRealWarn').hidden = px || !realSites();
+  document.getElementById('bFileWarn').hidden = px || realSites() || !(location.protocol === 'file:' && src.includes('youtube.com/embed/'));
   let host = ''; try { host = new URL(bUrl).hostname.replace(/^www\./, ''); } catch {}
   const addr = document.getElementById('bAddr');
   if (document.activeElement !== addr) addr.value = bUrl.replace(/^https?:\/\//, '');
@@ -517,6 +523,12 @@ bAddrEl.onkeydown = e => {
   else if (e.key === 'Escape') bAddrEl.blur();
 };
 bAddrEl.onblur = () => { bAddrEl.value = bUrl.replace(/^https?:\/\//, ''); };
+{
+  // Firefox is the only Android browser that can run the frame-unblocking add-on, so default to real sites there.
+  const r = store.get('bReal');
+  document.getElementById('bReal').checked = r ? r === '1' : /Firefox\//.test(navigator.userAgent);
+  document.getElementById('bReal').onchange = e => { store.set('bReal', e.target.checked ? '1' : '0'); renderBrowse(); };
+}
 bNavigate(bUrl);
 
 const MODES = ['overlay','side','ratio','ratioo','live','browse'];
