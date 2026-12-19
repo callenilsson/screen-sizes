@@ -3,319 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Screen size comparison</title>
+<title>Screen sizes</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin:0; font:14px system-ui,sans-serif; background:#111; color:#eee; padding:12px; }
-  h1 { font-size:18px; margin:0 0 4px; }
-  p.sub { margin:0 0 10px; color:#999; font-size:12px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  .chip { border:2px solid var(--c); border-radius:16px; padding:4px 10px; cursor:pointer; user-select:none; opacity:.35; }
-  .chip.on { opacity:1; background:color-mix(in srgb,var(--c) 22%,transparent); }
-  .modes { margin-bottom:10px; display:flex; gap:6px; }
-  .modes button { background:#222; color:#eee; border:1px solid #555; border-radius:6px; padding:5px 10px; }
-  .modes button.on { background:#444; border-color:#aaa; }
-  svg { width:100%; height:auto; background:#1a1a1a; border-radius:8px; display:block; }
-  .lbl { font-size:5px; font-weight:600; }
-  .dim { font-size:4px; fill:#aaa; }
-  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:12px; }
-  td,th { padding:4px 6px; text-align:right; border-bottom:1px solid #2a2a2a; }
-  td:first-child,th:first-child { text-align:left; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; background:var(--c); }
-  .note { color:#777; font-size:11px; margin-top:8px; }
-  #live { margin-top:4px; }
-  #live select { background:#222; color:#eee; border:1px solid #555; border-radius:6px; padding:5px; }
-  #live label { margin-left:8px; color:#bbb; }
-  #liveInfo { color:#999; font-size:12px; margin:6px 0; }
-  #liveWrap { position:relative; overflow:hidden; border:2px solid var(--c); border-radius:10px; }
-  #liveFrame { border:0; transform-origin:0 0; position:absolute; top:0; left:0; box-shadow:0 0 24px rgba(0,0,0,.6); }
-  #liveStatus { font-size:12px; margin:4px 0; }
-  #liveStatus.up { color:#69db7c; } #liveStatus.down { color:#ffa94d; }
-  #browse { margin-top:4px; }
-  #browse .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; }
-  #browse .row input[type=text], #browse select, #browse button { background:#222; color:#eee; border:1px solid #555; border-radius:6px; padding:5px; font:inherit; }
-  #bUrl { flex:1; min-width:180px; }
-  #browse label { color:#bbb; }
-  #bInfo { color:#999; font-size:12px; margin:6px 0; }
-  .bwrap { position:relative; overflow:hidden; border:2px solid var(--c); border-radius:10px; background:linear-gradient(135deg,#2b3550,#1b1f2e); }
-  .bwin { position:absolute; top:0; left:0; transform-origin:0 0; display:flex; flex-direction:column; font:13px system-ui,sans-serif; color:var(--fg); box-shadow:0 0 24px rgba(0,0,0,.6); }
-  .bgrip { position:absolute; width:22px; height:22px; margin:-20px 0 0 -20px; cursor:nwse-resize; z-index:2; touch-action:none;
-    background:linear-gradient(135deg,transparent 45%,var(--c) 45%,var(--c) 55%,transparent 55%,transparent 70%,var(--c) 70%,var(--c) 80%,transparent 80%); }
-  .bdrag iframe { pointer-events:none; }
-  .bbtn { cursor:pointer; user-select:none; }
-  .btabs { height:34px; flex:none; display:flex; align-items:flex-end; padding:0 8px; gap:4px; background:var(--tb); }
-  .btab { height:28px; border-radius:8px 8px 0 0; padding:0 12px; display:flex; align-items:center; gap:6px; width:220px; white-space:nowrap; overflow:hidden; font-size:12px; background:var(--tab); }
-  .btab.off { background:transparent; opacity:.6; width:140px; }
-  .bbar { height:40px; flex:none; display:flex; align-items:center; gap:10px; padding:0 10px; background:var(--bar); border-bottom:1px solid rgba(128,128,128,.25); }
-  .bomni { flex:1; cursor:text; height:30px; border-radius:15px; display:flex; align-items:center; gap:8px; padding:0 14px; overflow:hidden; white-space:nowrap; background:var(--omni); }
-  .bomni input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:inherit; font:inherit; padding:0; }
-  .bicon { opacity:.75; font-size:15px; }
-  .bview { flex:1; position:relative; overflow:hidden; background:#fff; }
-  .bview iframe { border:0; position:absolute; top:0; left:0; transform-origin:0 0; background:#fff; }
-  .t-chrome { --tb:#dee1e6; --tab:#fff; --bar:#fff; --omni:#f1f3f4; --fg:#202124; }
-  .t-chromed { --tb:#202124; --tab:#35363a; --bar:#35363a; --omni:#202124; --fg:#e8eaed; }
-  .t-brave { --tb:#1e2029; --tab:#2b2e3b; --bar:#2b2e3b; --omni:#1e2029; --fg:#f0f0f0; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #111; color: #eee; }
+  header { position: sticky; top: 0; z-index: 5; background: #111; padding: 8px 10px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .seg { display: flex; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+  button { background: none; border: 0; color: #bbb; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .seg button.on, .btn.on { background: #333; color: #fff; }
+  .btn { border: 1px solid #333; border-radius: 8px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 0; }
+  .chip { border: 1.5px solid var(--c); border-radius: 14px; padding: 3px 9px; font-size: 12px; opacity: .35; cursor: pointer; user-select: none; }
+  .chip.on { opacity: 1; background: color-mix(in srgb, var(--c) 20%, transparent); }
+  main { padding: 0 10px 16px; overflow-x: auto; }
+  svg { display: block; }
+  table { border-collapse: collapse; font-size: 12px; margin-top: 10px; width: 100%; max-width: 600px; }
+  td, th { padding: 3px 6px; text-align: right; border-bottom: 1px solid #222; font-weight: normal; color: #ccc; }
+  th { color: #777; }
+  td:first-child, th:first-child { text-align: left; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+  .foot { color: #666; font-size: 11px; margin: 8px 0 0; }
+  .foot a { color: #74c0fc; }
+  #cal { background: #1b1b1b; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
+  #cal input[type=number] { width: 64px; background: #222; color: #eee; border: 1px solid #444; border-radius: 6px; padding: 3px 5px; }
+  #calR { flex: 1; min-width: 120px; }
+  #calRuler { margin: 8px 0; background: #fff; }
+  /* live browser */
+  #lwrap { position: relative; overflow: hidden; background: #1d2230; box-shadow: 0 0 0 2px var(--c); border-radius: 2px; }
+  #lwin { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: flex; flex-direction: column; background: #fff; }
+  .lbar { height: 52px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #202124; color: #e8eaed; }
+  .lbar button { color: #e8eaed; font-size: 20px; padding: 4px 8px; }
+  .lbar input { flex: 1; min-width: 0; height: 36px; border: 0; outline: 0; border-radius: 18px; padding: 0 14px; background: #35363a; color: #e8eaed; font: 15px system-ui, sans-serif; }
+  .lview { flex: 1; position: relative; overflow: hidden; }
+  #lframe { border: 0; position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fff; }
+  #lgrip { position: absolute; width: 26px; height: 26px; margin: -24px 0 0 -24px; cursor: nwse-resize; z-index: 2; touch-action: none;
+    background: linear-gradient(135deg, transparent 45%, var(--c) 45% 55%, transparent 55% 70%, var(--c) 70% 80%, transparent 80%); }
+  .drag iframe { pointer-events: none; }
+  #linfo { color: #888; font-size: 12px; margin: 6px 0; }
 </style>
 </head>
 <body>
-<h1>Screen sizes, to scale</h1>
-<p class="sub">Display areas only (no bezels), same scale, aligned top-left. Tap to toggle.</p>
-<div class="chips" id="chips"></div>
-<div class="modes">
-  <button id="m-overlay" class="on">Overlay</button>
-  <button id="m-side">Side by side</button>
-  <button id="m-ratio">Aspect ratio</button>
-  <button id="m-ratioo">Ratio overlay</button>
-  <button id="m-live">Live VS Code</button>
-  <button id="m-browse">Live Browser</button>
-</div>
-<div id="live" hidden>
-  <select id="liveSel"></select>
-  <label><input type="checkbox" id="liveRel"> true relative size</label>
-  <label>UI zoom <input type="range" id="liveZoom" min="0.5" max="1.5" step="0.05" style="vertical-align:middle;width:110px"> <span id="liveZoomV"></span></label>
-  <button id="liveFill" style="background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:4px 8px">Fill screen</button>
-  <div id="liveStatus"></div>
-  <div style="font-size:12px;color:#bbb">code-server address
-    <input type="text" id="liveAddr" style="background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:3px 5px;width:200px">
-    <button id="liveForce" style="background:#222;color:#eee;border:1px solid #555;border-radius:6px;padding:3px 8px">Connect anyway</button></div>
-  <div id="liveInfo"></div>
-  <div id="liveWrap" class="bwrap"><iframe id="liveFrame" title="VS Code"></iframe><div class="bgrip" id="liveGrip" title="Drag to resize window"></div></div>
-  <p class="note">Just run <code>code-server</code> in Termux; this page detects it on 127.0.0.1:8080 and connects (and reconnects after restarts) automatically. Default zoom is lower on smaller screens so text is comfortable; adjust the slider per device (it is remembered while the page is open).</p>
-</div>
-<div id="browse" hidden>
+<header>
   <div class="row">
-    <select id="bSel"></select>
-    <select id="bTheme">
-      <option value="chrome">Chrome (light)</option>
-      <option value="chromed">Chrome (dark)</option>
-      <option value="brave">Brave</option>
-    </select>
-    <label><input type="checkbox" id="bRel"> true relative size</label>
-    <label>zoom <input type="range" id="bZoom" min="0.5" max="1.75" step="0.05" style="vertical-align:middle;width:110px"> <span id="bZoomV"></span></label>
-    <button id="bFill">Fill screen</button>
-    <label title="Load sites directly, unmodified. Needs a browser that ignores X-Frame-Options, e.g. Firefox for Android + the 'Ignore X-Frame-Options Header' add-on"><input type="checkbox" id="bReal"> real sites</label>
-    <label title="Load any site through the local screen-proxy (strips the headers that block embedding)"><input type="checkbox" id="bProxy"> proxy</label>
-    <label title="Ask sites for the desktop version (like Chrome/Safari on laptops and tablets)"><input type="checkbox" id="bDesk"> desktop site</label>
-    <span id="bProxyState" style="font-size:12px"></span>
+    <div class="seg" id="views">
+      <button data-v="overlay">Overlay</button><button data-v="side">Side by side</button><button data-v="ratio">Ratio</button><button data-v="live">Live</button>
+    </div>
+    <button class="btn" id="realBtn" title="Show everything at real physical size (calibrate with 📏 first)">1:1</button>
+    <button class="btn" id="calBtn" title="Calibrate real size with a ruler">📏</button>
+    <span class="row" id="lzoom" hidden><button class="btn" id="lzm">−</button><span id="lzv"></span><button class="btn" id="lzp">+</button></span>
   </div>
-  <div class="row">
-    <button id="bBack" title="Back">←</button><button id="bFwd" title="Forward">→</button><button id="bReload" title="Reload">⟳</button>
-    <input type="text" id="bUrl" placeholder="URL, e.g. youtube.com/watch?v=…" enterkeyhint="go">
-    <button id="bGo">Go</button>
-    <select id="bPreset">
-      <option value="">Presets…</option>
-      <option value="https://www.youtube.com/">YouTube</option>
-      <option value="https://www.youtube.com/watch?v=aqz-KE-bpKQ">YouTube video</option>
-      <option value="https://en.wikipedia.org/wiki/Main_Page">Wikipedia</option>
-      <option value="https://news.ycombinator.com">Hacker News</option>
-      <option value="https://example.com">example.com</option>
-    </select>
+  <div id="chips"></div>
+</header>
+<main>
+  <div id="cal" hidden>
+    <div>Hold a ruler to the scale and adjust until it's exactly <b>10 cm</b>.</div>
+    <svg id="calRuler"></svg>
+    <div class="row"><button class="btn" id="calM">−</button><input type="range" id="calR" min="1.5" max="12" step="0.005"><button class="btn" id="calP">+</button>
+      <span>or screen diagonal <input type="number" id="calD" step="0.1" min="3"> in</span><button class="btn on" id="calOk">Done</button></div>
   </div>
-  <div id="bInfo"></div>
-  <div id="bWrap" class="bwrap"><div class="bwin" id="bWin">
-    <div class="btabs"><div class="btab"><span class="bicon" id="bFav"></span><span id="bTtl"></span></div><div class="btab off">New Tab</div></div>
-    <div class="bbar"><span class="bicon bbtn" id="bwBack">←</span><span class="bicon bbtn" id="bwFwd">→</span><span class="bicon bbtn" id="bwReload">⟳</span>
-      <div class="bomni" id="bOmni"><span class="bicon">🔒</span><input id="bAddr" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type URL"></div><span class="bicon" id="bBrave"></span><span class="bicon">⋮</span></div>
-    <div class="bview"><iframe id="bFrame" title="Browser" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"></iframe></div>
-  </div><div class="bgrip" id="bGrip" title="Drag to resize window"></div></div>
-  <p class="note" id="bRealWarn" hidden>"Real sites" loads pages like youtube.com directly. That only works in a browser that ignores the X-Frame-Options header: Firefox for Android with the <a href="https://addons.mozilla.org/android/addon/ignore-x-frame-options-header/" style="color:#74c0fc">Ignore X-Frame-Options Header</a> add-on. Otherwise you'll see a sad face. Untick to fall back to embeds.</p>
-  <p class="note" id="bFileWarn" hidden>⚠ Opened as a local file: YouTube refuses to play embeds without a web address ("Error 153"). Open the hosted copy instead: <a href="https://callenilsson.github.io/screen-sizes/" style="color:#74c0fc">callenilsson.github.io/screen-sizes</a></p>
-  <p class="note">Tap the address bar in the window and type a URL or a search, just like on the phone (searches use Google). With <b>real sites</b> on (Firefox + add-on), pages such as youtube.com load unmodified, exactly as on the device; the address bar can't follow links you tap inside the page. With it off, YouTube links play in the official embedded player. The page gets the device's real CSS viewport, so responsive layouts switch exactly as on the device; drag the corner handle to resize the window; zoom and window size are remembered per device.</p>
-  <p class="note">Without real sites, youtube.com opens a built-in YouTube look-alike (trending + search via public Piped/Invidious servers); tap a video to play it. Some sites (GitHub, BBC…) refuse to be embedded and show a sad face, as do YouTube results tapped inside Google search; type youtube.com and search there, or paste the video link. Optional: run <code>screen-proxy</code> in Termux and tick <b>proxy</b> (or open <b>http://localhost:8099/</b>); then any site loads, YouTube home and search work, and the address bar follows the links you click.</p>
-</div>
-<svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-<table id="tbl"></table>
-<p class="note">Sizes computed from official resolution plus pixel density (Apple) or diagonal (Samsung, Google). Drawing is proportional; on-screen size is not 1:1 with the real device. Galaxy Z TriFold 2 is speculative: rumored wider and shorter than the TriFold (H2 2027), drawn here as 3:2 at 10.34" (2304×1536, same ppi as TriFold), which implies a ~19:9 folded cover screen (TriFold: 15:11 unfolded, 21:9 cover). The 16:10 alt (2336×1460, 10.28") is closer to the concept image in the leak and implies a ~18:9 cover. The 5:3 video alt (2400×1440, 10.45") fits 16:9 video full-width with ~8.5 mm spare for the camera and implies a ~17:9 cover.</p>
-
+  <div id="draw"><svg id="svg"></svg><table id="tbl"></table>
+    <p class="foot">Display areas only, aligned top-left. TriFold 2 entries are guesses based on rumors (wider, shorter, slightly larger than TriFold).</p></div>
+  <div id="live" hidden>
+    <div id="lwrap"><div id="lwin">
+      <div class="lbar"><button id="lb">←</button><button id="lf">→</button><button id="lr">⟳</button>
+        <input id="laddr" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type URL"></div>
+      <div class="lview"><iframe id="lframe" title="Live site" referrerpolicy="strict-origin-when-cross-origin"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-downloads allow-pointer-lock allow-orientation-lock allow-storage-access-by-user-activation"
+        allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write"></iframe></div>
+    </div><div id="lgrip" title="Drag to resize window, double-tap to reset"></div></div>
+    <div id="linfo"></div>
+    <p class="foot">Real sites like YouTube need Firefox with the <a href="https://addons.mozilla.org/android/addon/ignore-x-frame-options-header/">Ignore X-Frame-Options</a> add-on, and Firefox › Settings › Open links in apps › Never.</p>
+  </div>
+</main>
 <script>
 const devices = [
-  {n:'MacBook Pro 16"', zoom:1, vw:1728, ppi:254,    d:16.2, w:3456, h:2234, c:'#ff6b6b'},
-  {n:'MacBook Pro 14"', zoom:1, vw:1512, ppi:254,    d:14.2, w:3024, h:1964, c:'#ffa94d'},
-  {n:'iPad Pro 13"', zoom:0.9, vw:1376, ppi:264,       d:13.0, w:2752, h:2064, c:'#69db7c'},
-  {n:'iPad Pro 11"', zoom:0.85, vw:1210, ppi:264,       d:11.0, w:2420, h:1668, c:'#4dd0e1'},
-  {n:'Galaxy Z TriFold (unfolded)', zoom:0.8, vw:1080, d:10.0, w:2160, h:1584, c:'#b197fc'},
-  // Rumored (The Elec, Dec 2026): wider + shorter, slightly larger diagonal. Guess: exact 3:2 at TF1 density (~268 ppi) -> 10.34", implies ~19:9 cover (2432x1152), like Fold 8-style wider form factors
-  {n:'Galaxy Z TriFold 2 (unfolded, rumored)', zoom:0.8, vw:1152, d:10.34, w:2304, h:1536, c:'#ffd43b'},
-  // Alt: closer to Ice Universe's concept image (~1.65 drawn). 16:10 at TF1 density -> ~10.28", implies stubby ~18:9 cover
-  {n:'Galaxy Z TriFold 2 16:10 (unfolded, alt)', zoom:0.8, vw:1168, d:10.28, w:2336, h:1460, c:'#a9e34b'},
-  // Video-first alt: exact 5:3 at TF1 density -> ~10.45"; 16:9 video fills full width (2400x1350) leaving a 90 px (~8.5 mm) strip for the punch-hole; implies ~17:9 cover (Fold 8-style wide)
-  {n:'Galaxy Z TriFold 2 5:3 (unfolded, video alt)', zoom:0.8, vw:1200, d:10.45, w:2400, h:1440, c:'#5c7cfa'},
-  {n:'Galaxy Z Fold 8 (unfolded)', zoom:0.7, vw:932, d:7.6, w:2448, h:1848, c:'#ced4da'},
-  {n:'Pixel 10 Pro Fold (unfolded)', zoom:0.7, vw:791, d:8.0, w:2076, h:2152, c:'#f783ac'},
+  {n:'MacBook Pro 16"', zoom:1,   vw:1728, ppi:254, d:16.2, w:3456, h:2234, c:'#ff6b6b'},
+  {n:'MacBook Pro 14"', zoom:1,   vw:1512, ppi:254, d:14.2, w:3024, h:1964, c:'#ffa94d'},
+  {n:'iPad Pro 13"',    zoom:0.9, vw:1376, ppi:264, d:13.0, w:2752, h:2064, c:'#69db7c'},
+  {n:'iPad Pro 11"',    zoom:0.85,vw:1210, ppi:264, d:11.0, w:2420, h:1668, c:'#4dd0e1'},
+  {n:'Galaxy Z TriFold',            zoom:0.8, vw:1080, d:10.0,  w:2160, h:1584, c:'#b197fc'},
+  // Guesses: TriFold density (~268 ppi). 3:2 -> ~19:9 cover; 16:10 is closer to the leak's concept image; 5:3 fits 16:9 video with room for the camera.
+  {n:'TriFold 2 · 3:2 (rumor)',     zoom:0.8, vw:1152, d:10.34, w:2304, h:1536, c:'#ffd43b'},
+  {n:'TriFold 2 · 16:10 (alt)',     zoom:0.8, vw:1168, d:10.28, w:2336, h:1460, c:'#a9e34b'},
+  {n:'TriFold 2 · 5:3 (alt)',       zoom:0.8, vw:1200, d:10.45, w:2400, h:1440, c:'#5c7cfa'},
+  {n:'Galaxy Z Fold 8',             zoom:0.7, vw:932,  d:7.6,   w:2448, h:1848, c:'#ced4da'},
+  {n:'Pixel 10 Pro Fold',           zoom:0.7, vw:791,  d:8.0,   w:2076, h:2152, c:'#f783ac'},
 ];
 devices.forEach(o => {
-  o.desk = o.d >= 10; // Chrome requests desktop sites by default on ~10"+ screens
-  const k = o.ppi ? 25.4 / o.ppi : o.d * 25.4 / Math.hypot(o.w, o.h); // Apple publishes ppi, which is exact
+  const k = o.ppi ? 25.4 / o.ppi : o.d * 25.4 / Math.hypot(o.w, o.h); // mm per pixel
   o.mw = o.w * k; o.mh = o.h * k;
   o.diag = Math.hypot(o.mw, o.mh) / 25.4;
-  o.on = true;
 });
 
-const svg = document.getElementById('svg');
-let mode = 'overlay';
+const $ = id => document.getElementById(id);
+const S = Object.assign({view: 'overlay', real: false, pxmm: 96 / 25.4, cal: false, off: [], dev: 5, url: 'https://www.youtube.com/', z: {}, win: {}},
+  (() => { try { return JSON.parse(localStorage.getItem('screens')) || {}; } catch { return {}; } })());
+const save = () => { try { localStorage.setItem('screens', JSON.stringify(S)); } catch {} };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const NORM_AREA = 9000; // mm², same for every device in ratio view
-const W_ = o => mode.startsWith('ratio') ? Math.sqrt(NORM_AREA*o.w/o.h) : o.mw;
-const H_ = o => mode.startsWith('ratio') ? Math.sqrt(NORM_AREA*o.h/o.w) : o.mh;
-const LIVE_HOST = /^https?:$/.test(location.protocol) && location.hostname ? location.hostname : '127.0.0.1';
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-let LIVE_ORIGIN = store.get('csOrigin') || `http://${LIVE_HOST}:8080`;
-const liveUrl = () => `${LIVE_ORIGIN}/?folder=/data/data/com.termux/files/home/storage/shared`;
-let csUp = null, csTimer = null;
-const probeImg = () => new Promise((ok, fail) => {
-  const i = new Image(), t = setTimeout(() => { i.src = ''; fail(); }, 2000);
-  i.onload = () => { clearTimeout(t); ok(); }; i.onerror = () => { clearTimeout(t); fail(); };
-  i.src = LIVE_ORIGIN + '/_static/src/browser/media/favicon.ico?' + Date.now();
-});
-async function pollCodeServer() {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 2000);
-  let up = false;
-  try { await fetch(LIVE_ORIGIN + '/healthz', {mode:'no-cors', cache:'no-store', signal:ctl.signal}); up = true; } catch {}
-  clearTimeout(t);
-  if (!up) try { await probeImg(); up = true; } catch {}
-  if (up !== csUp) {
-    csUp = up;
-    const st = document.getElementById('liveStatus');
-    const frame = document.getElementById('liveFrame');
-    st.className = up ? 'up' : 'down';
-    st.textContent = up ? '● Connected to code-server at ' + LIVE_ORIGIN
-      : '● Waiting for code-server on ' + LIVE_ORIGIN + ' (run `code-server` in Termux)… If it is running, the browser may be blocking this page from reaching localhost: try "Connect anyway".';
-    if (up) frame.src = liveUrl(); else if (!frame.dataset.forced) frame.removeAttribute('src');
+// Ruler ticks (mm units) along a line; returns SVG markup.
+function ruler(len, horiz, x0, y0, size, every = 1) {
+  let d = '', t = '';
+  for (let mm = 0; mm <= len + 1e-6; mm++) {
+    const l = mm % 10 === 0 ? size : mm % 5 === 0 ? size * .6 : size * .35;
+    d += horiz ? `M${x0 + mm} ${y0}v${l}` : `M${x0} ${y0 + mm}h${l}`;
+    if (mm % (10 * every) === 0 && mm) t += horiz
+      ? `<text x="${x0 + mm + .6}" y="${y0 + size * .75}" font-size="${size * .55}">${mm / 10}</text>`
+      : `<text x="${x0 + size * .75}" y="${y0 + mm - .6}" font-size="${size * .55}">${mm / 10}</text>`;
   }
-  if (mode === 'live') csTimer = setTimeout(pollCodeServer, up ? 5000 : 1500);
+  return `<path d="${d}" stroke="currentColor" stroke-width="0.15"/><g fill="currentColor">${t}</g>`;
 }
-function startPolling() { clearTimeout(csTimer); pollCodeServer(); }
-function renderLive() {
-  const o = devices[+document.getElementById('liveSel').value];
-  const frame = document.getElementById('liveFrame');
-  const wrap = document.getElementById('liveWrap');
-  const full = document.getElementById('live').clientWidth;
-  const maxW = Math.max(...devices.map(d => d.mw));
-  const cssW = document.getElementById('liveRel').checked ? full * o.mw / maxW : full;
-  const z = o.zoom;
-  document.getElementById('liveZoom').value = z;
-  document.getElementById('liveZoomV').textContent = Math.round(z * 100) + '%';
-  const sw = Math.round(o.vw / z), sh = Math.round(sw * o.h / o.w);
-  const vw = Math.round(sw * (o.lw ?? 1)), vh = Math.round(sh * (o.lh ?? 1));
-  const sc = (cssW - 4) / sw;
-  wrap.style.setProperty('--c', o.c);
-  wrap.style.width = cssW + 'px';
-  wrap.style.height = (sh * sc + 4) + 'px';
-  frame.style.width = vw + 'px'; frame.style.height = vh + 'px';
-  frame.style.transform = `scale(${sc})`;
-  const grip = document.getElementById('liveGrip');
-  grip.style.left = (vw * sc) + 'px'; grip.style.top = (vh * sc) + 'px';
-  document.getElementById('liveInfo').textContent =
-    `${o.n}: screen ${sw}×${sh}, window ${vw}×${vh} px at ${Math.round(z*100)}% UI zoom, ${o.mw.toFixed(0)}×${o.mh.toFixed(0)} mm`;
-}
-// Drag-to-resize: calls set(wFrac, hFrac) with fractions of the screen (25–100%).
-function bindGrip(grip, wrap, set) {
-  grip.onpointerdown = e => {
-    e.preventDefault();
-    grip.setPointerCapture(e.pointerId);
-    document.body.classList.add('bdrag');
-    const r = wrap.getBoundingClientRect();
-    const clamp = v => Math.min(1, Math.max(0.25, v));
-    grip.onpointermove = m => set(clamp((m.clientX - r.left - 2) / (r.width - 4)), clamp((m.clientY - r.top - 2) / (r.height - 4)));
-    grip.onpointerup = grip.onpointercancel = () => {
-      grip.onpointermove = null;
-      document.body.classList.remove('bdrag');
+
+function render() {
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  $('realBtn').classList.toggle('on', S.real);
+  const live = S.view === 'live';
+  $('live').hidden = !live; $('draw').hidden = live; $('lzoom').hidden = !live;
+  $('chips').innerHTML = '';
+  devices.forEach((o, i) => {
+    const c = document.createElement('span');
+    c.className = 'chip' + ((live ? i === S.dev : !S.off.includes(o.n)) ? ' on' : '');
+    c.style.setProperty('--c', o.c); c.textContent = o.n;
+    c.onclick = () => {
+      if (live) S.dev = i;
+      else S.off = S.off.includes(o.n) ? S.off.filter(n => n !== o.n) : [...S.off, o.n];
+      save(); render();
     };
-  };
+    $('chips').append(c);
+  });
+  live ? drawLive() : draw();
 }
 
-const BAR_H = 74; // tab strip + toolbar, CSS px
-let bUrl = 'https://www.youtube.com/';
-function embedUrl(u) {
-  try {
-    const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
-    let id = null;
-    if (h === 'youtu.be') id = x.pathname.slice(1);
-    else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
-      if (x.pathname === '/watch') id = x.searchParams.get('v');
-      else { const m = x.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/); if (m) id = m[2]; }
-    }
-    if (id) {
-      const t = parseInt(x.searchParams.get('t') || x.searchParams.get('start') || '0', 10) || 0;
-      return `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0` + (t ? '&start=' + t : '');
-    }
-    // Google only allows being embedded with igu=1
-    if (/^google\.[a-z.]+$/.test(h) && !x.searchParams.has('igu')) { x.searchParams.set('igu', '1'); return x.href; }
-  } catch {}
-  return u;
-}
-function ytProxyUrl(u) {
-  try {
-    const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
-    if (!/^(youtube\.com|youtu\.be)$/.test(h)) return null;
-    const e = embedUrl(u);
-    if (e !== u) { const y = new URL(e); return `${PROXY}/__yt/watch?v=${y.pathname.split('/').pop()}&t=${y.searchParams.get('start') || 0}`; }
-    const q = x.searchParams.get('search_query');
-    return q ? `${PROXY}/__yt/results?q=${encodeURIComponent(q)}` : `${PROXY}/__yt/`;
-  } catch { return null; }
-}
-// youtube.com pages other than videos refuse to be framed, so they get a built-in
-// look-alike page fed by public Piped/Invidious APIs (CORS-enabled); videos use the embed.
-function ytBrowseUrl(u) {
-  try {
-    const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, '');
-    if (h !== 'youtube.com' || embedUrl(u) !== u) return null;
-    return 'ytpage:' + (x.searchParams.get('search_query') || x.searchParams.get('q') || '');
-  } catch { return null; }
-}
-function ytPageHtml(q) {
-  const J = s => JSON.stringify(s).replace(/</g, '\\u003c');
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  return `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{margin:0;background:#0f0f0f;color:#f1f1f1;font:14px Roboto,Arial,sans-serif}
-header{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0f0f0f}
-.logo{font-weight:700;font-size:18px;letter-spacing:-.5px;white-space:nowrap;cursor:pointer}.logo b{background:red;border-radius:6px;padding:0 6px;margin-right:3px;font-size:13px}
-form{flex:1;display:flex}input{flex:1;min-width:0;background:#222;border:1px solid #333;color:#fff;border-radius:20px;padding:8px 14px;font-size:15px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 12px;padding:8px 12px 24px}
-a{color:inherit;text-decoration:none;display:block}.th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
-.th img{width:100%;height:100%;object-fit:cover}.d{position:absolute;right:6px;bottom:6px;background:#000c;border-radius:4px;padding:1px 4px;font-size:12px}
-.t{font-weight:500;margin:8px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.m{color:#aaa;font-size:12px}
-.msg{padding:40px 16px;color:#aaa;text-align:center}</style>
-<header><span class="logo" id="home"><b>▶</b>YouTube</span><form id="f"><input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube" value="${esc(q)}"></form></header>
-<div id="list"><div class="msg">Loading…</div></div>
-<script>
-const go = u => parent.postMessage({screenProxyUrl: u, title: ${J(q ? q + ' - YouTube' : 'YouTube')}}, '*');
-document.getElementById('home').onclick = () => go('https://www.youtube.com/');
-document.getElementById('f').onsubmit = e => { e.preventDefault(); const v = document.getElementById('q').value.trim(); if (v) go('https://www.youtube.com/results?search_query=' + encodeURIComponent(v)); };
-const q = ${J(q)}, Q = encodeURIComponent(q);
-const fmtN = n => n == null || n < 0 ? '' : n >= 1e9 ? (n/1e9).toFixed(1).replace('.0','') + 'B views' : n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','') + 'M views' : n >= 1e3 ? Math.round(n/1e3) + 'K views' : n + ' views';
-const fmtD = s => !s || s < 0 ? '' : (s >= 3600 ? Math.floor(s/3600) + ':' + String(Math.floor(s%3600/60)).padStart(2,'0') : Math.floor(s/60)) + ':' + String(s%60).padStart(2,'0');
-const inv = h => r => r.filter(v => v.type === 'video' && v.videoId).map(v => ({id: v.videoId, t: v.title, a: v.author, n: v.viewCount, d: v.lengthSeconds, p: v.publishedText}));
-const pip = r => (r.items || r).filter(v => v.type === 'stream' && v.url).map(v => ({id: new URL(v.url, 'https://x').searchParams.get('v'), t: v.title, a: v.uploaderName, n: v.views, d: v.duration, p: v.uploadedDate}));
-const SRC = [
-  ['https://invidious.f5.si/api/v1/' + (q ? 'search?type=video&q=' + Q : 'trending?region=SE'), inv()],
-  ['https://api.piped.private.coffee/' + (q ? 'search?filter=videos&q=' + Q : 'trending?region=SE'), pip],
-  ['https://yt.chocolatemoo53.com/api/v1/' + (q ? 'search?type=video&q=' + Q : 'trending?region=SE'), inv()],
-];
-const H = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-(async () => {
-  for (const [u, norm] of SRC) {
-    try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch(u, {signal: ctl.signal}); if (!r.ok) continue;
-      const vids = norm(await r.json()).filter(v => v.id);
-      if (!vids.length) continue;
-      document.getElementById('list').innerHTML = vids.map(v => '<a href="#" data-id="' + H(v.id) + '"><div class="th"><img loading="lazy" src="https://i.ytimg.com/vi/' + H(v.id) + '/mqdefault.jpg"><span class="d">' + fmtD(v.d) + '</span></div><div class="t">' + H(v.t) + '</div><div class="m">' + H([v.a, fmtN(v.n), v.p].filter(Boolean).join(' · ')) + '</div></a>').join('');
-      document.querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); go('https://www.youtube.com/watch?v=' + a.dataset.id); });
-      return;
-    } catch {}
+function draw() {
+  const ds = devices.filter(o => !S.off.includes(o.n)), v = S.view, svg = $('svg');
+  // Text and ruler sized in mm: fixed at real size, otherwise relative to the drawing so it stays readable.
+  const span = v === 'side' ? Math.max(...devices.map(o => o.mw)) * 2.1 : Math.max(...devices.map(o => o.mw));
+  const pxPerMm = S.real ? S.pxmm : $('draw').clientWidth / span;
+  const FS = Math.max(3, 11 / pxPerMm), R = v === 'ratio' ? 0 : FS * 2.2, P = 2, LH = FS * 3;
+  const every = pxPerMm * 10 < 22 ? 5 : 1;
+  let items = [];
+  if (v === 'ratio') {
+    const A = 9000; // every device drawn with the same area
+    const sz = ds.map(o => ({o, w: Math.sqrt(A * o.w / o.h), h: Math.sqrt(A * o.h / o.w)}));
+    const mw = Math.max(0, ...sz.map(s => s.w)), mh = Math.max(0, ...sz.map(s => s.h));
+    items = sz.map(s => ({...s, x: (mw - s.w) / 2, y: (mh - s.h) / 2}));
+  } else if (v === 'side') {
+    const avail = S.real ? $('draw').clientWidth / S.pxmm - R - P : Math.max(...devices.map(o => o.mw)) * 2.1;
+    let x = 0, y = 0, rowH = 0;
+    ds.forEach(o => {
+      if (x > 0 && x + o.mw > avail) { x = 0; y += rowH + LH + 4; rowH = 0; }
+      items.push({o, x, y, w: o.mw, h: o.mh, label: true});
+      x += o.mw + 6; rowH = Math.max(rowH, o.mh);
+    });
+  } else {
+    items = ds.slice().sort((a, b) => b.mw * b.mh - a.mw * a.mh).map(o => ({o, x: 0, y: 0, w: o.mw, h: o.mh}));
   }
-  document.getElementById('list').innerHTML = '<div class="msg">Couldn\\'t reach the YouTube search services. Paste a video link in the address bar instead.</div>';
-})();
-<\/script>`;
+  const W = Math.max(10, ...items.map(i => i.x + i.w)), H = Math.max(10, ...items.map(i => i.y + i.h + (i.label ? LH : 0)));
+  const TW = R + W + P, TH = R + H + P;
+  svg.setAttribute('viewBox', `0 0 ${TW} ${TH}`);
+  svg.style.width = S.real ? TW * S.pxmm + 'px' : '100%';
+  svg.style.color = '#666';
+  let s = R ? ruler(Math.floor(W), true, R, 0, R * .8, every) + ruler(Math.floor(H), false, 0, R, R * .8, every) : '';
+  for (const {o, x, y, w, h, label} of items) {
+    s += `<rect x="${R + x}" y="${R + y}" width="${w}" height="${h}" fill="${o.c}" fill-opacity="${v === 'side' ? .15 : .06}" stroke="${o.c}" stroke-width="0.5"/>`;
+    if (label) s += `<text x="${R + x}" y="${R + y + h + FS * 1.2}" font-size="${FS}" fill="${o.c}">${o.n}<tspan x="${R + x}" dy="${FS * 1.15}" fill-opacity=".7">${o.diag.toFixed(1)}" · ${o.mw.toFixed(0)}×${o.mh.toFixed(0)} mm</tspan></text>`;
+  }
+  svg.innerHTML = s;
+  $('tbl').innerHTML = '<tr><th>Device</th><th>Diag</th><th>W×H mm</th><th>Ratio</th><th>cm²</th></tr>' + ds.map(o =>
+    `<tr><td><span class="dot" style="--c:${o.c}"></span>${o.n}</td><td>${o.diag.toFixed(1)}"</td><td>${o.mw.toFixed(0)}×${o.mh.toFixed(0)}</td><td>${(Math.max(o.w, o.h) / Math.min(o.w, o.h)).toFixed(2)}</td><td>${(o.mw * o.mh / 100).toFixed(0)}</td></tr>`).join('');
 }
-// What the iframe actually loads for a given address-bar URL.
-const realSites = () => document.getElementById('bReal').checked;
+
+// ---- Live browser: the device's real CSS viewport, drawn at fit or real size ----
+const BAR = 52;
 const googleEmbed = u => { try { const x = new URL(u); if (/^(www\.)?google\.[a-z.]+$/.test(x.hostname) && !x.searchParams.has('igu')) { x.searchParams.set('igu', '1'); return x.href; } } catch {} return u; };
-const frameSrc = (u, px) => px ? (ytProxyUrl(u) || proxify(u)) : realSites() ? googleEmbed(u) : (ytBrowseUrl(u) || embedUrl(u));
-function normUrl(u) { u = u.trim(); return /^[a-z]+:/i.test(u) ? u : 'https://' + u; }
-// Like a phone's omnibox: URLs load, anything else is a Google search (igu=1 allows embedding).
 function toUrl(s) {
   s = s.trim();
   if (/^[a-z][\w+.-]*:\/\//i.test(s)) return s;
@@ -323,230 +186,66 @@ function toUrl(s) {
   if (!/\s/.test(s) && /^[^/?#]+\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(s)) return 'https://' + s;
   return 'https://www.google.com/search?igu=1&q=' + encodeURIComponent(s);
 }
-const bHist = [], bHistI = { i: -1 };
-function bNavigate(u, push = true) {
-  bUrl = u; bTitle = '';
-  if (push) { bHist.splice(bHistI.i + 1); bHist.push(u); bHistI.i = bHist.length - 1; }
-  document.getElementById('bUrl').value = u;
-  if (mode === 'browse') renderBrowse();
-}
-function bStep(d) {
-  const j = bHistI.i + d;
-  if (j < 0 || j >= bHist.length) return;
-  bHistI.i = j; bNavigate(bHist[j], false);
-}
-const PROXY = `http://localhost:8099`;
-let proxyUp = false, proxyAuto = true, bTitle = '', proxyTimer;
-function proxify(u) {
-  try {
-    const x = new URL(u);
-    if (!/^https?:$/.test(x.protocol) || /(^|\.)localhost$|^127\./.test(x.hostname)) return u;
-    return `http://${x.hostname.replace(/\./g, '_')}.localhost:8099${x.pathname}${x.search}${x.hash}`;
-  } catch { return u; }
-}
-const useProxy = () => proxyUp && document.getElementById('bProxy').checked;
-// On a hosted (https) copy, only probe the local proxy once the user opts in, to avoid local-network prompts.
-const LOCAL_PAGE = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
-async function checkProxy() {
-  const st = document.getElementById('bProxyState');
-  clearTimeout(proxyTimer);
-  if (!LOCAL_PAGE && !document.getElementById('bProxy').checked) {
-    proxyUp = false; st.textContent = ''; return;
-  }
-  let up = false;
-  try { await fetch(PROXY + '/__screen_proxy', {mode:'no-cors', cache:'no-store'}); up = true; } catch {}
-  if (up !== proxyUp) {
-    proxyUp = up;
-    if (up && proxyAuto) document.getElementById('bProxy').checked = true;
-    if (mode === 'browse') renderBrowse();
-  }
-  st.textContent = up ? '● proxy running' : '● proxy off (run screen-proxy)';
-  st.style.color = up ? '#69db7c' : '#ffa94d';
-  if (mode === 'browse') proxyTimer = setTimeout(checkProxy, up ? 8000 : 3000);
-}
-async function loadFrame(fr, key, src, px, desk) {
-  if (px) await fetch(`${PROXY}/__ua?m=${desk ? 'desktop' : 'mobile'}`, {mode:'no-cors', cache:'no-store'}).catch(() => {});
-  if (fr.dataset.key !== key) return;
-  if (src.startsWith('ytpage:')) { fr.srcdoc = ytPageHtml(src.slice(7)); return; }
-  fr.removeAttribute('srcdoc');
-  fr.src = src;
-}
-function bReload() { const f = document.getElementById('bFrame'); f.dataset.key = ''; renderBrowse(); }
-function renderBrowse() {
-  const o = devices[+document.getElementById('bSel').value];
-  const theme = document.getElementById('bTheme').value;
-  const wrap = document.getElementById('bWrap'), win = document.getElementById('bWin'), fr = document.getElementById('bFrame');
-  const full = document.getElementById('browse').clientWidth;
-  const maxW = Math.max(...devices.map(d => d.mw));
-  const cssW = document.getElementById('bRel').checked ? full * o.mw / maxW : full;
-  const bz = o.bzoom ?? 1;
-  document.getElementById('bZoom').value = bz;
-  document.getElementById('bZoomV').textContent = Math.round(bz * 100) + '%';
-  const sw = o.vw, sh = Math.round(sw * o.h / o.w);
-  const vw = Math.round(sw * (o.bw ?? 1)), vh = Math.round(sh * (o.bh ?? 1));
-  const sc = (cssW - 4) / sw;
+function drawLive() {
+  const o = devices[S.dev], z = S.z[o.n] ?? o.zoom, [fw, fh] = S.win[o.n] || [1, 1];
+  const sw = o.vw, sh = Math.round(o.vw * o.h / o.w);
+  const fitW = Math.min($('live').clientWidth - 4, (innerHeight - $('live').getBoundingClientRect().top - 60) * o.w / o.h);
+  const cssW = S.real ? o.mw * S.pxmm : Math.max(200, fitW), sc = cssW / sw;
+  const wrap = $('lwrap'), win = $('lwin'), fr = $('lframe');
   wrap.style.setProperty('--c', o.c);
-  wrap.style.width = cssW + 'px'; wrap.style.height = (sh * sc + 4) + 'px';
-  win.className = 'bwin t-' + theme;
-  win.style.width = vw + 'px'; win.style.height = vh + 'px';
-  win.style.transform = `scale(${sc})`;
-  const grip = document.getElementById('bGrip');
-  grip.style.left = (vw * sc) + 'px'; grip.style.top = (vh * sc) + 'px';
-  const cw = vw / bz, ch = (vh - BAR_H) / bz;
-  fr.style.width = cw + 'px'; fr.style.height = ch + 'px';
-  fr.style.transform = `scale(${bz})`;
-  const px = useProxy(), desk = o.desk;
-  document.getElementById('bDesk').checked = desk;
-  const src = frameSrc(bUrl, px);
-  const key = src + (px ? '|' + (desk ? 'd' : 'm') : '');
-  if (fr.dataset.key !== key) { fr.dataset.key = key; fr.dataset.src = src; loadFrame(fr, key, src, px, desk); }
-  document.getElementById('bRealWarn').hidden = px || !realSites();
-  document.getElementById('bFileWarn').hidden = px || realSites() || !(location.protocol === 'file:' && src.includes('youtube.com/embed/'));
-  let host = ''; try { host = new URL(bUrl).hostname.replace(/^www\./, ''); } catch {}
-  const addr = document.getElementById('bAddr');
-  if (document.activeElement !== addr) addr.value = bUrl.replace(/^https?:\/\//, '');
-  document.getElementById('bTtl').textContent = bTitle || host || 'New Tab';
-  document.getElementById('bFav').textContent = /youtu/.test(host) ? '▶' : '🌐';
-  document.getElementById('bBrave').textContent = theme === 'brave' ? '🦁' : '';
-  document.getElementById('bInfo').textContent =
-    `${o.n}: screen ${sw}×${sh}, window ${vw}×${vh}, page ${Math.round(cw)}×${Math.round(ch)} CSS px at ${Math.round(bz*100)}% zoom, ${o.mw.toFixed(0)}×${o.mh.toFixed(0)} mm`;
+  wrap.style.width = cssW + 'px'; wrap.style.height = sh * sc + 'px';
+  const ww = sw * fw, wh = sh * fh;
+  win.style.width = ww + 'px'; win.style.height = wh + 'px'; win.style.transform = `scale(${sc})`;
+  fr.style.width = ww / z + 'px'; fr.style.height = (wh - BAR) / z + 'px'; fr.style.transform = `scale(${z})`;
+  $('lgrip').style.left = ww * sc + 'px'; $('lgrip').style.top = wh * sc + 'px';
+  $('lzv').textContent = Math.round(z * 100) + '%';
+  if (document.activeElement !== $('laddr')) $('laddr').value = S.url.replace(/^https?:\/\/(www\.)?/, '');
+  if (fr.dataset.u !== S.url) { fr.dataset.u = S.url; fr.src = googleEmbed(S.url); }
+  $('linfo').textContent = `${o.n} · ${Math.round(ww)}×${Math.round(wh)} px window at ${Math.round(z * 100)}% · ${o.mw.toFixed(0)}×${o.mh.toFixed(0)} mm` + (S.real ? ' · real size' : '');
 }
-function draw() {
-  const live = mode === 'live', browse = mode === 'browse';
-  document.getElementById('live').hidden = !live;
-  document.getElementById('browse').hidden = !browse;
-  svg.style.display = live || browse ? 'none' : '';
-  chips.style.display = live || browse ? 'none' : '';
-  if (live) { renderLive(); return; }
-  if (browse) { renderBrowse(); return; }
-  const vis = devices.filter(o => o.on);
-  const gap = 12, pad = 8;
-  let W, H, pos = new Map();
-  if (mode === 'overlay' || mode === 'ratioo') {
-    W = Math.max(...vis.map(o => W_(o)), 10) + pad*2;
-    H = Math.max(...vis.map(o => H_(o)), 10) + pad*2;
-    vis.forEach(o => pos.set(o, mode === 'ratioo' ? [pad + (W - pad*2 - W_(o))/2, pad + (H - pad*2 - H_(o))/2] : [pad, pad]));
-  } else {
-    // shelf-pack into rows of up to ~420 mm
-    const maxRow = mode==='ratio' ? 330 : 420; let x = pad, y = pad, rowH = 0; W = 0;
-    vis.forEach(o => {
-      if (x + W_(o) > maxRow && x > pad) { x = pad; y += rowH + gap + 8; rowH = 0; }
-      pos.set(o, [x, y]);
-      x += W_(o) + gap; rowH = Math.max(rowH, H_(o));
-      W = Math.max(W, x - gap + pad);
-    });
-    H = y + rowH + pad + 8;
-  }
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  let s = '';
-  // draw large first so small ones sit on top
-  vis.forEach(o => {
-    const [x, y] = pos.get(o);
-    s += `<rect x="${x}" y="${y}" width="${W_(o)}" height="${H_(o)}" rx="3" fill="${o.c}" fill-opacity="${mode==='overlay'||mode==='ratioo'?0.08:0.15}" stroke="${o.c}" stroke-width="0.8"/>`;
-    if (mode === 'overlay' || mode === 'ratioo') {
-      s += `<text class="lbl" x="${x+W_(o)-2}" y="${y+H_(o)-2}" text-anchor="end" fill="${o.c}">${o.n.replace(/ \(.*\)/,'')}</text>`;
-    } else {
-      s += `<text class="lbl" x="${x+W_(o)/2}" y="${y+H_(o)/2}" text-anchor="middle" fill="${o.c}">${o.n.replace(/ \(.*\)/,'')}</text>`;
-      s += `<text class="dim" x="${x+W_(o)/2}" y="${y+H_(o)/2+6}" text-anchor="middle">${mode==='ratio' ? (o.w/o.h).toFixed(2)+' : 1' : o.mw.toFixed(0)+' × '+o.mh.toFixed(0)+' mm'}</text>`;
-    }
-  });
-  svg.innerHTML = s;
+const setZoom = d => { const o = devices[S.dev]; S.z[o.n] = clamp(Math.round(((S.z[o.n] ?? o.zoom) + d) * 20) / 20, .3, 2); save(); drawLive(); };
+$('lzm').onclick = () => setZoom(-.05); $('lzp').onclick = () => setZoom(.05);
+$('laddr').onfocus = e => { e.target.value = S.url; e.target.select(); };
+$('laddr').onkeydown = e => {
+  if (e.key === 'Enter') { S.url = toUrl(e.target.value); save(); e.target.blur(); drawLive(); }
+  if (e.key === 'Escape') e.target.blur();
+};
+$('laddr').onblur = () => drawLive();
+// Back/forward use the joint session history, which includes navigations inside the frame;
+// a guard entry keeps "back" from leaving this page.
+history.replaceState({root: 1}, ''); history.pushState({guard: 1}, '');
+addEventListener('popstate', e => { if (e.state && e.state.root) history.pushState({guard: 1}, ''); });
+$('lb').onclick = () => history.back(); $('lf').onclick = () => history.forward();
+$('lr').onclick = () => { $('lframe').dataset.u = ''; drawLive(); };
+$('lgrip').onpointerdown = e => {
+  e.preventDefault();
+  const g = e.target, r = $('lwrap').getBoundingClientRect(), o = devices[S.dev];
+  g.setPointerCapture(e.pointerId); document.body.classList.add('drag');
+  g.onpointermove = m => { S.win[o.n] = [clamp((m.clientX - r.left) / r.width, .25, 1), clamp((m.clientY - r.top) / r.height, .25, 1)]; drawLive(); };
+  g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; document.body.classList.remove('drag'); save(); };
+};
+$('lgrip').ondblclick = () => { delete S.win[devices[S.dev].n]; save(); drawLive(); };
+
+// ---- Real-size calibration ----
+function drawCal() {
+  const r = $('calRuler');
+  r.setAttribute('viewBox', '0 -0.5 101 12'); r.style.width = 101 * S.pxmm + 'px'; r.style.color = '#000';
+  r.innerHTML = ruler(100, true, 0.5, 0, 10);
+  $('calR').value = S.pxmm;
 }
-
-const chips = document.getElementById('chips');
-devices.forEach(o => {
-  const el = document.createElement('div');
-  el.className = 'chip on'; el.style.setProperty('--c', o.c); el.textContent = o.n;
-  el.onclick = () => { o.on = !o.on; el.classList.toggle('on', o.on); draw(); };
-  chips.appendChild(el);
-});
-
-const sel = document.getElementById('liveSel');
-devices.forEach((o,i) => sel.add(new Option(o.n, i)));
-sel.onchange = draw;
-document.getElementById('liveRel').onchange = draw;
-const liveAddr = document.getElementById('liveAddr');
-liveAddr.value = LIVE_ORIGIN;
-liveAddr.onchange = () => {
-  LIVE_ORIGIN = normUrl(liveAddr.value).replace(/\/+$/, '').replace(/^https:\/\/(127\.|localhost)/, 'http://$1');
-  liveAddr.value = LIVE_ORIGIN; store.set('csOrigin', LIVE_ORIGIN);
-  csUp = null; if (mode === 'live') startPolling();
+const setPx = v => { S.pxmm = clamp(v, 1.5, 12); S.cal = true; save(); drawCal(); };
+$('calBtn').onclick = () => { $('cal').hidden = !$('cal').hidden; drawCal(); };
+$('calR').oninput = e => setPx(+e.target.value);
+$('calM').onclick = () => setPx(S.pxmm - .01); $('calP').onclick = () => setPx(S.pxmm + .01);
+$('calD').onchange = e => { const d = +e.target.value; if (d > 2) setPx(Math.hypot(screen.width, screen.height) / (d * 25.4)); };
+$('calOk').onclick = () => { $('cal').hidden = true; S.real = true; S.cal = true; save(); render(); };
+$('realBtn').onclick = () => {
+  if (!S.cal) { $('cal').hidden = false; drawCal(); return; }
+  S.real = !S.real; save(); render();
 };
-document.getElementById('liveForce').onclick = () => {
-  const f = document.getElementById('liveFrame'); f.dataset.forced = 1; f.src = liveUrl();
-};
-document.getElementById('liveFill').onclick = () => { const o = devices[+sel.value]; o.lw = o.lh = 1; renderLive(); };
-bindGrip(document.getElementById('liveGrip'), document.getElementById('liveWrap'),
-  (w, h) => { const o = devices[+sel.value]; o.lw = w; o.lh = h; renderLive(); });
-document.getElementById('liveZoom').oninput = e => {
-  devices[+sel.value].zoom = +e.target.value; draw();
-};
-addEventListener('resize', () => { if (mode === 'live') renderLive(); if (mode === 'browse') renderBrowse(); });
-
-const bSelEl = document.getElementById('bSel');
-devices.forEach((o,i) => bSelEl.add(new Option(o.n, i)));
-const bUrlEl = document.getElementById('bUrl');
-const go = () => bNavigate(toUrl(bUrlEl.value));
-document.getElementById('bGo').onclick = go;
-bUrlEl.onkeydown = e => { if (e.key === 'Enter') { go(); bUrlEl.blur(); } };
-document.getElementById('bPreset').onchange = e => { if (e.target.value) { bNavigate(e.target.value); e.target.value = ''; } };
-for (const id of ['bTheme','bSel','bRel']) document.getElementById(id).onchange = renderBrowse;
-document.getElementById('bZoom').oninput = e => { devices[+bSelEl.value].bzoom = +e.target.value; renderBrowse(); };
-document.getElementById('bFill').onclick = () => { const o = devices[+bSelEl.value]; o.bw = o.bh = 1; renderBrowse(); };
-bindGrip(document.getElementById('bGrip'), document.getElementById('bWrap'),
-  (w, h) => { const o = devices[+bSelEl.value]; o.bw = w; o.bh = h; renderBrowse(); });
-for (const [ids, fn] of [[['bBack','bwBack'], () => bStep(-1)], [['bFwd','bwFwd'], () => bStep(1)], [['bReload','bwReload'], bReload]])
-  ids.forEach(id => document.getElementById(id).onclick = fn);
-document.getElementById('bProxy').onchange = () => { proxyAuto = false; checkProxy(); renderBrowse(); };
-document.getElementById('bDesk').onchange = e => { devices[+bSelEl.value].desk = e.target.checked; renderBrowse(); };
-addEventListener('message', e => {
-  const fr = document.getElementById('bFrame');
-  if (e.source !== fr.contentWindow || !e.data || !e.data.screenProxyUrl) return;
-  const u = e.data.screenProxyUrl;
-  bTitle = e.data.title || bTitle;
-  if (u !== bUrl) {
-    bUrl = u;
-    bHist.splice(bHistI.i + 1); bHist.push(u); bHistI.i = bHist.length - 1;
-    if (document.activeElement !== bUrlEl) bUrlEl.value = u;
-    if (useProxy()) {
-      const src = frameSrc(u, true);
-      fr.dataset.src = src; fr.dataset.key = src + '|' + (devices[+bSelEl.value].desk ? 'd' : 'm');
-    }
-  }
-  renderBrowse();
-});
-const bAddrEl = document.getElementById('bAddr');
-document.getElementById('bOmni').onclick = e => { if (e.target !== bAddrEl) bAddrEl.focus(); };
-bAddrEl.onfocus = () => { bAddrEl.value = bUrl; bAddrEl.select(); };
-bAddrEl.onkeydown = e => {
-  if (e.key === 'Enter' && bAddrEl.value.trim()) { const u = toUrl(bAddrEl.value); bAddrEl.blur(); bNavigate(u); }
-  else if (e.key === 'Escape') bAddrEl.blur();
-};
-bAddrEl.onblur = () => { bAddrEl.value = bUrl.replace(/^https?:\/\//, ''); };
-{
-  // Firefox is the only Android browser that can run the frame-unblocking add-on, so default to real sites there.
-  const r = store.get('bReal');
-  document.getElementById('bReal').checked = r ? r === '1' : /Firefox\//.test(navigator.userAgent);
-  document.getElementById('bReal').onchange = e => { store.set('bReal', e.target.checked ? '1' : '0'); renderBrowse(); };
-}
-bNavigate(bUrl);
-
-const MODES = ['overlay','side','ratio','ratioo','live','browse'];
-for (const m of MODES) {
-  document.getElementById('m-'+m).onclick = () => {
-    mode = m;
-    MODES.forEach(k => document.getElementById('m-'+k).classList.toggle('on', k===m));
-    if (m === 'live') startPolling(); else clearTimeout(csTimer);
-    if (m === 'browse') checkProxy();
-    draw();
-  };
-}
-
-document.getElementById('tbl').innerHTML =
-  '<tr><th>Device</th><th>Diag</th><th>W×H mm</th><th>Ratio</th><th>cm²</th></tr>' +
-  devices.map(o => `<tr><td><span class="dot" style="--c:${o.c}"></span>${o.n}</td><td>${o.diag.toFixed(1)}"</td><td>${o.mw.toFixed(0)}×${o.mh.toFixed(0)}</td><td>${(o.w/o.h).toFixed(2)}</td><td>${(o.mw*o.mh/100).toFixed(0)}</td></tr>`).join('');
-
-draw();
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => { S.view = b.dataset.v; save(); render(); });
+addEventListener('resize', () => S.view === 'live' ? drawLive() : draw());
+render();
 </script>
 </body>
 </html>
