@@ -196,7 +196,7 @@ function frameUrl(u) {
     let x = new URL(u);
     if (/^(www\.)?google\.[a-z.]+$/.test(x.hostname) && !x.searchParams.has('igu')) x.searchParams.set('igu', '1');
     if (x.hostname === 'youtu.be') x = new URL('https://www.youtube.com/watch?v=' + x.pathname.slice(1));
-    if (/^(www\.|m\.)?youtube\.com$/.test(x.hostname) && !x.pathname.startsWith('/embed/')) { x.hostname = 'www.youtube.com'; x.searchParams.set('app', 'desktop'); }
+    if (/^(www\.)?youtube\.com$/.test(x.hostname) && !x.pathname.startsWith('/embed/')) { x.hostname = 'www.youtube.com'; x.searchParams.set('app', 'desktop'); }
     return x.href;
   } catch {}
   return u;
