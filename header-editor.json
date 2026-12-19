@@ -1,0 +1,21 @@
+{
+	"request": [],
+	"sendHeader": [],
+	"receiveHeader": [
+		{
+			"name": "Allow sites in frames (screen sizes)",
+			"ruleType": "modifyReceiveHeader",
+			"matchType": "all",
+			"pattern": "",
+			"exclude": "",
+			"group": "Screen sizes",
+			"isFunction": false,
+			"enable": true,
+			"headers": {
+				"x-frame-options": "_header_editor_remove_",
+				"content-security-policy": "_header_editor_remove_"
+			}
+		}
+	],
+	"receiveBody": []
+}
