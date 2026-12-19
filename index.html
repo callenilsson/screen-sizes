@@ -190,13 +190,12 @@ function ytId(u) {
 // the browser bar hides, and YouTube video links switch to the embedded player, which fills the screen.
 let fs = false;
 const liveSrc = () => { const id = fs && ytId(S.url); return id ? `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0` : frameUrl(S.url); };
-// Google needs igu=1 to allow framing; YouTube gets app=desktop so phones get the desktop site instead of m.youtube.
+// Google needs igu=1 to allow framing.
 function frameUrl(u) {
   try {
     let x = new URL(u);
     if (/^(www\.)?google\.[a-z.]+$/.test(x.hostname) && !x.searchParams.has('igu')) x.searchParams.set('igu', '1');
     if (x.hostname === 'youtu.be') x = new URL('https://www.youtube.com/watch?v=' + x.pathname.slice(1));
-    if (/^(www\.)?youtube\.com$/.test(x.hostname) && !x.pathname.startsWith('/embed/')) { x.hostname = 'www.youtube.com'; x.searchParams.set('app', 'desktop'); }
     return x.href;
   } catch {}
   return u;
