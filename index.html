@@ -88,11 +88,12 @@ const devices = [
   {n:'iPad Pro 11"',    zoom:0.85,vw:1210, ppi:264, d:11.0, w:2420, h:1668, c:'#4dd0e1'},
   {n:'Galaxy Z TriFold',            zoom:0.8, vw:1080, d:10.0,  w:2160, h:1584, c:'#b197fc', cover:{d:6.5, w:1080, h:2520}},
   // Guesses: TriFold density (~268 ppi). 3:2 -> ~19:9 cover; 16:10 is closer to the leak's concept image; 5:3 fits 16:9 video with room for the camera.
-  // Covers are guessed as one third of the main screen's width at its full height.
+  // Covers guessed from TriFold's proportions: about the main screen's height and ~1/3.15 of its width.
   {n:'TriFold 2 · 3:2 (rumor)',     zoom:0.8, vw:1152, d:10.34, w:2304, h:1536, c:'#ffd43b', cover:{d:6.4, w:1080, h:2280}},
-  {n:'TriFold 2 · 16:10 (alt)',     zoom:0.8, vw:1168, d:10.28, w:2336, h:1460, c:'#a9e34b', cover:{d:6.1, w:1080, h:2160}},
-  {n:'TriFold 2 · 5:3 (alt)',       zoom:0.8, vw:1200, d:10.45, w:2400, h:1440, c:'#5c7cfa', cover:{d:6.1, w:1080, h:2040}},
-  {n:'Galaxy Z Fold 8',             zoom:0.7, vw:932,  d:7.6,   w:2448, h:1848, c:'#ced4da', cover:{d:6.5, w:1080, h:2520}},
+  {n:'TriFold 2 · 16:10 (alt)',     zoom:0.8, vw:1168, d:10.28, w:2336, h:1460, c:'#a9e34b', cover:{d:6.2, w:1080, h:2160}},
+  {n:'TriFold 2 · 5:3 (alt)',       zoom:0.8, vw:1200, d:10.45, w:2400, h:1440, c:'#5c7cfa', cover:{d:6.1, w:1080, h:2064}},
+  {n:'Galaxy Z Fold 8',             zoom:0.7, vw:932,  d:7.6,   w:2448, h:1848, c:'#ced4da', cover:{d:5.5, w:1248, h:1972, vw:475}},
+  {n:'Galaxy Z Fold 8 Ultra',       zoom:0.7, vw:954,  d:8.0,   w:2504, h:2256, c:'#20c997', cover:{d:6.5, w:1080, h:2520}},
   {n:'Pixel 10 Pro Fold',           zoom:0.7, vw:791,  d:8.0,   w:2076, h:2152, c:'#f783ac', cover:{d:6.4, w:1080, h:2364}},
 ];
 devices.forEach(o => [o, o.cover].forEach(s => {
